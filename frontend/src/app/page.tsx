@@ -97,6 +97,21 @@ export default function HomePage() {
           </div>
         </div>
       </main>
+
+      <footer className="border-t border-slate-800/80 mt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
+          <p>© {new Date().getFullYear()} JurisFlow. All rights reserved.</p>
+          <div className="flex items-center space-x-2">
+            <span>Need help or want to reach our team?</span>
+            <a
+              href="mailto:offerforge12@gmail.com"
+              className="text-sky-400 hover:text-sky-300 font-medium transition-colors"
+            >
+              offerforge12@gmail.com
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
