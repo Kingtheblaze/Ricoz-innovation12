@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ShieldCheck, ArrowRight, FileCheck, Globe2, Sparkles, Scale, Lock } from 'lucide-react';
+import VideoShowcase from '@/components/VideoShowcase';
 
 export default function HomePage() {
   return (
@@ -96,6 +97,8 @@ export default function HomePage() {
             </p>
           </div>
         </div>
+
+        <VideoShowcase />
       </main>
 
       <footer className="border-t border-slate-800/80 mt-12">
