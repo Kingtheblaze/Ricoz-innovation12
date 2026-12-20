@@ -137,8 +137,8 @@ export default function GenerateContractPage() {
       if (res.data?.success) {
         toast.success('Contract generated and localized successfully!');
         trackEvent('generate_contract', {
-          jurisdiction: selectedJurisdiction,
-          document_type: documentType,
+          jurisdiction: formData.jurisdictionCode,
+          document_type: formData.documentType,
         });
         router.push(`/documents/${res.data.data._id}`);
       }
