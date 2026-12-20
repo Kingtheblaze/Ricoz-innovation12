@@ -19,6 +19,7 @@ import {
   FileCheck2
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { trackEvent } from '@/lib/analytics';
 
 export default function DashboardPage() {
   const [documents, setDocuments] = useState<GeneratedDocument[]>([]);
@@ -58,6 +59,7 @@ export default function DashboardPage() {
       link.click();
       link.remove();
       toast.success(`${format.toUpperCase()} downloaded successfully!`, { id: 'download' });
+      trackEvent(`download_${format}`, { source: 'dashboard' });
     } catch (err) {
       toast.error(`Download failed`, { id: 'download' });
     }

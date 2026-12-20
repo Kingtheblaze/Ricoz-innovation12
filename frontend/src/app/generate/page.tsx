@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar';
 import api from '@/lib/api';
 import { Jurisdiction } from '@/types';
 import toast from 'react-hot-toast';
+import { trackEvent } from '@/lib/analytics';
 import { 
   Building2, 
   User, 
@@ -135,6 +136,10 @@ export default function GenerateContractPage() {
       const res = await api.post('/documents/generate', formData);
       if (res.data?.success) {
         toast.success('Contract generated and localized successfully!');
+        trackEvent('generate_contract', {
+          jurisdiction: selectedJurisdiction,
+          document_type: documentType,
+        });
         router.push(`/documents/${res.data.data._id}`);
       }
     } catch (err: any) {

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import toast from 'react-hot-toast';
+import { trackEvent } from '@/lib/analytics';
 import { ShieldCheck, ArrowRight, Lock, Mail, User, Building } from 'lucide-react';
 
 export default function RegisterPage() {
@@ -27,6 +28,7 @@ export default function RegisterPage() {
       const res = await api.post('/auth/register', formData);
       if (res.data.success) {
         toast.success('Organization registered successfully!');
+        trackEvent('sign_up', { method: 'email' });
         const { tokens, user, organization } = res.data.data;
         login(tokens.accessToken, tokens.refreshToken, user, organization);
         router.push('/dashboard');
