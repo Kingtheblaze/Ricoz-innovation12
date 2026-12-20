@@ -12,6 +12,7 @@ const authRoutes = require('./routes/authRoutes');
 const jurisdictionRoutes = require('./routes/jurisdictionRoutes');
 const documentRoutes = require('./routes/documentRoutes');
 const organizationRoutes = require('./routes/organizationRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
@@ -69,6 +70,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/jurisdictions', jurisdictionRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/organization', organizationRoutes);
+app.use('/api/admin', adminRoutes);
 
 // 404 Route Handler
 app.use((req, res) => {

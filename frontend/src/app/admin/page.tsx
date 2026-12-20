@@ -35,8 +35,28 @@ interface AuditLedgerEntry {
   details?: Record<string, any>;
 }
 
+interface PlatformReports {
+  totals: {
+    users: number;
+    organizations: number;
+    documents: number;
+  };
+  dailySignups: Array<{ date: string; count: number }>;
+  dailyDocuments: Array<{ date: string; count: number }>;
+  recentUsers: Array<{
+    _id: string;
+    fullName: string;
+    email: string;
+    role: string;
+    createdAt: string;
+    organizationId?: { name?: string };
+  }>;
+}
+
 export default function AdminConsolePage() {
-  const [activeTab, setActiveTab] = useState<'matrix' | 'org' | 'ledger'>('matrix');
+  const [activeTab, setActiveTab] = useState<'matrix' | 'org' | 'ledger' | 'reports'>('matrix');
+  const [reports, setReports] = useState<PlatformReports | null>(null);
+  const [reportsLoading, setReportsLoading] = useState(false);
   const [jurisdictions, setJurisdictions] = useState<Jurisdiction[]>([]);
   const [selectedJurCode, setSelectedJurCode] = useState<string>('US-CA');
   const [activeJurisdiction, setActiveJurisdiction] = useState<Jurisdiction | null>(null);
@@ -244,6 +264,28 @@ export default function AdminConsolePage() {
             }`}
           >
             <History className="w-4 h-4" /> Organization Audit Ledger ({ledgerEntries.length})
+          </button>
+          <button
+            onClick={() => {
+              setActiveTab('reports');
+              if (!reports && !reportsLoading) {
+                setReportsLoading(true);
+                api
+                  .get('/admin/reports')
+                  .then((res) => {
+                    if (res.data?.success) setReports(res.data.data);
+                  })
+                  .catch(() => toast.error('Failed to load platform reports'))
+                  .finally(() => setReportsLoading(false));
+              }
+            }}
+            className={`pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
+              activeTab === 'reports'
+                ? 'border-indigo-600 text-indigo-600'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Users className="w-4 h-4" /> Platform Reports
           </button>
         </div>
 
@@ -589,7 +631,102 @@ export default function AdminConsolePage() {
             </div>
           </div>
         )}
+
+        {/* TAB 4: Platform Reports */}
+        {activeTab === 'reports' && (
+          <div className="space-y-6">
+            {reportsLoading ? (
+              <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-sm text-slate-500">
+                Loading platform-wide reports...
+              </div>
+            ) : !reports ? (
+              <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-sm text-slate-500">
+                No report data available.
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Users</p>
+                    <p className="text-3xl font-extrabold text-slate-900 mt-2">{reports.totals.users}</p>
+                  </div>
+                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Organizations</p>
+                    <p className="text-3xl font-extrabold text-slate-900 mt-2">{reports.totals.organizations}</p>
+                  </div>
+                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Contracts Generated</p>
+                    <p className="text-3xl font-extrabold text-slate-900 mt-2">{reports.totals.documents}</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <h3 className="text-sm font-bold text-slate-900 mb-4">Daily Sign-Ups (Last 14 Days)</h3>
+                    {reports.dailySignups.length === 0 ? (
+                      <p className="text-xs text-slate-500">No sign-ups in the last 14 days.</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {reports.dailySignups.map((item) => (
+                          <div key={item.date} className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-0">
+                            <span className="font-mono text-slate-600">{item.date}</span>
+                            <span className="font-bold text-indigo-600">{item.count} sign-ups</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <h3 className="text-sm font-bold text-slate-900 mb-4">Daily Contracts Generated (Last 14 Days)</h3>
+                    {reports.dailyDocuments.length === 0 ? (
+                      <p className="text-xs text-slate-500">No contracts generated in the last 14 days.</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {reports.dailyDocuments.map((item) => (
+                          <div key={item.date} className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-0">
+                            <span className="font-mono text-slate-600">{item.date}</span>
+                            <span className="font-bold text-emerald-600">{item.count} contracts</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm overflow-x-auto">
+                  <h3 className="text-sm font-bold text-slate-900 mb-4">Recent User Registrations</h3>
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-400 uppercase">
+                        <th className="py-2 pr-4">Name</th>
+                        <th className="py-2 pr-4">Email</th>
+                        <th className="py-2 pr-4">Organization</th>
+                        <th className="py-2 pr-4">Role</th>
+                        <th className="py-2">Joined</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {reports.recentUsers.map((u) => (
+                        <tr key={u._id} className="border-b border-slate-100 last:border-0">
+                          <td className="py-2.5 pr-4 font-semibold text-slate-800">{u.fullName}</td>
+                          <td className="py-2.5 pr-4 text-slate-600">{u.email}</td>
+                          <td className="py-2.5 pr-4 text-slate-600">{u.organizationId?.name || '—'}</td>
+                          <td className="py-2.5 pr-4">
+                            <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">{u.role}</span>
+                          </td>
+                          <td className="py-2.5 text-slate-500">{new Date(u.createdAt).toLocaleDateString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </main>
     </div>
   );
 }
+
