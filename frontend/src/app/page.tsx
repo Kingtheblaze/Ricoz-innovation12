@@ -18,6 +18,12 @@ export default function HomePage() {
 
         <div className="flex items-center space-x-4">
           <Link
+            href="/about"
+            className="text-sm font-semibold text-slate-300 hover:text-white transition-colors"
+          >
+            About Us
+          </Link>
+          <Link
             href="/login"
             className="text-sm font-semibold text-slate-300 hover:text-white transition-colors"
           >
