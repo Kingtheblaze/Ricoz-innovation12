@@ -140,7 +140,8 @@ export default function GenerateContractPage() {
           jurisdiction: formData.jurisdictionCode,
           document_type: formData.documentType,
         });
-        router.push(`/documents/${res.data.data._id}`);
+        const createdId = res.data.data?.document?._id || res.data.data?._id;
+        router.push(createdId ? `/documents/${createdId}` : '/dashboard');
       }
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Failed to generate contract');
